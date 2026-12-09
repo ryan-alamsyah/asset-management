@@ -1,0 +1,108 @@
+
+.animated-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1;
+  background: #101b3c;
+  pointer-events: none;
+}
+
+.bg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.float-one {
+  transform-origin: center;
+  animation: floatOne 12s ease-in-out infinite;
+}
+
+.float-two {
+  transform-origin: center;
+  animation: floatTwo 16s ease-in-out infinite;
+}
+
+.float-three {
+  transform-origin: center;
+  animation: floatOne 18s ease-in-out infinite reverse;
+}
+
+.glow-one {
+  animation: glowMove 10s ease-in-out infinite alternate;
+}
+
+.glow-two {
+  animation: glowMove 14s ease-in-out infinite alternate-reverse;
+}
+
+.flow-line {
+  animation: flowMove 18s ease-in-out infinite alternate;
+}
+
+.flow-delay {
+  animation-delay: -8s;
+}
+
+.particle {
+  animation: particlePulse 3s ease-in-out infinite;
+}
+
+@keyframes floatOne {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(40px, -35px);
+  }
+}
+
+@keyframes floatTwo {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-45px, 30px);
+  }
+}
+
+@keyframes glowMove {
+  from {
+    opacity: .5;
+    transform: scale(.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes flowMove {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(30px);
+  }
+}
+
+@keyframes particlePulse {
+  0%, 100% {
+    opacity: .2;
+    transform: scale(.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-bg *,
+  .animated-bg *::before {
+    animation: none !important;
+  }
+}
