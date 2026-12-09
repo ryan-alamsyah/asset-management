@@ -93,37 +93,43 @@ const LoginForm = () => {
         onClose={() => setNotification({ ...notification, open: false })}
       />
 
-      <div>
-        <AnimatedBackground />
+      <div className="bg-slate-50">
+        
         <div className="h-screen w-full flex  justify-center items-center  ">
           <div className="flex lg:justify-items-start  md:w-2xl ">
             <div className=" md:block hidden  h-68 focus-in-expand   ">
               <div className="flex flex-col gap-8 justify-center  ">
                 <div>
-                  <p className="text-slate-100 text-4xl font-bold">
-                    Track Every Invoice in One<br></br> Centralized Dashboard
+                  <div className="flex">
+                  <p className="text-slate-900 text-4xl font-bold">
+                    Track Smarter,
                   </p>
+                  <p className="text-emerald-700 text-4xl font-bold"> Manage Better.</p>
+                  </div>
+                  <p className="text-xs text-slate-400"> A smarter way to track, monitor, and manage your company assets.</p>
                 </div>
 
                 <div className="text-slate-500 flex flex-col  gap-2">
-                  <span className="flex gap-2">
-                    <DriveFileMove className="text-slate-100" />
-                    <p>Monitor document status</p>
-                  </span>
+                  
 
                   <span className="flex gap-2">
                     <History className="text-slate-100" />
-                    <p>Complete activity history</p>
+                    <p>Complete Asset History</p>
                   </span>
 
                   <span className="flex gap-2">
                     <BarChart className="text-slate-100" />
-                    <p>Invoice analytics dashboard</p>
+                    <p>Real-Time Asset Tracking</p>
                   </span>
 
                   <span className="flex gap-2">
                     <LineAxis className="text-slate-100" />
-                    <p>End-to-end billing process tracking</p>
+                    <p>Asset Analytics Dashboard</p>
+                  </span>
+
+                  <span className="flex gap-2">
+                    <DriveFileMove className="text-slate-100" />
+                    <p>End-to-End Asset Management</p>
                   </span>
                 </div>
               </div>
@@ -142,8 +148,8 @@ const LoginForm = () => {
                   <div className="flex gap-2 items-center">
                     <WalletIcon sx={{ fontSize: 42, color: "royalslate" }} />
                     <span className="flex">
-                      <p className="text-slate-100 font-bold text-2xl">Tagih</p>
-                      <p className="text-emerald-500 font-bold text-2xl">.in</p>
+                      <p className="text-slate-100 font-bold text-2xl">Asset</p>
+                      <p className="text-emerald-500 font-bold text-2xl">Track</p>
                     </span>
                   </div>
                   <p className="text-slate-400 text-sm italic">

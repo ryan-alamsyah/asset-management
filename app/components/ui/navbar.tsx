@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import {
-  Activity,
+  ArrowRightLeft,
   BookCheck,
+  Box,
+  ChartNoAxesCombined,
   ChevronLeft,
-  CircleArrowLeft,
-  Gauge,
-  Hamburger,
-  Menu,
-  Ticket,
+  LayoutGrid,
+  MapPin,
 } from "lucide-react";
-import WalletIcon from "@mui/icons-material/Wallet";
-import { Settings } from "@mui/icons-material";
-import { useContext, useState } from "react";
+import React, { useContext, useState } from "react";
 import { NavbarMobile } from "@/app/context/NavbarMobile";
 import { DarkMode } from "@/app/context/DarkMode";
 import Image from "next/image";
@@ -30,6 +27,8 @@ type DarkModeContextType = {
 
 const Navbar = () => {
   const [isCollapse, setIsCollapse] = useState(false);
+  const [isOpenAsset, setIsOpenAsset] = useState(false);
+  const [isOpenReports, setIsOpenReports] = useState(false);
 
   const navbarMobileContext = useContext<NavbarMobileContextType | undefined>(
     NavbarMobile,
@@ -42,7 +41,6 @@ const Navbar = () => {
   }
 
   const { isVisible, setIsVisible } = navbarMobileContext;
-
   const { isDarkMode, setIsDarkMode } = DarkModeContext;
 
   const handleOpen = () => {
@@ -54,10 +52,10 @@ const Navbar = () => {
   return (
     <>
      <aside
-  className={`fixed md:static top-0 left-0 h-screen flex flex-col justify-center border text-slate-500 border-slate-200
-    ${isDarkMode ? "bg-[#EBF1F9] " : "dark:bg-slate-50 "}
+  className={`fixed md:static top-0 left-0 h-screen flex flex-col justify-center border text-slate-100 border-slate-200
+   bg-emerald-700
     ${isVisible ? "translate-x-0 z-30" : "-translate-x-full z-30"}
-    ${isCollapse ? "w-28" : "w-48"}
+    ${isCollapse ? "w-28" : "w-58"}
     transition-all duration-300 ease-in-out md:translate-x-0
   `}
 >
@@ -74,64 +72,103 @@ const Navbar = () => {
           >
             
           <span className="flex overflow-x-hidden">
-              <p className="text-[#2D5B9F] font-bold text-2xl">Tagih</p>
-              <p className="text-emerald-500 font-bold text-2xl">.in</p>
+              <p className="text-slate-100 font-bold text-2xl">Asset</p>
+              <p className="text-emerald-500 font-bold text-2xl">Track</p>
             </span>
             
           </Link>
           
         </div>
         <nav className="flex-1 overflow-y-auto p-4 space-y-1.5">
-          <p className="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+          <p className=" text-xs font-semibold text-slate-100 uppercase tracking-wider mb-2">
             {isCollapse ? "" : "Main Menu"}
           </p>
 
           <Link
             href="/dashboard"
-            className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-3 px-3 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 ${isDarkMode ? "hover:bg-slate-100 " : "hover:bg-slate-200"} `}
+            className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
           >
-            <Gauge />
+            <LayoutGrid />
         Dashboard
           </Link>
 
-          <Link
-            href="monitoring-precise"
-           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-3 px-3 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 ${isDarkMode ? "hover:bg-slate-100 " : "hover:bg-slate-200"} `}
+          <button
+
+           onClick={() => setIsOpenAsset((prev) => !prev)}
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
            >
-            <Ticket />
-            Monitoring CF
+            <Box />
+            Asset Management
+          </button>
+          <div className={`pl-8 transition-all duration-300 ease-in-out overflow-hidden 
+            ${isOpenAsset ? "h-0" : "h-26"}
+            `}>
+            <Link
+            href="monitoring-precise"
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
+           >
+            All Assets
           </Link>
-          <Link
-            href="/monitoring-co"
-            className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-3 px-3 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 ${isDarkMode ? "hover:bg-slate-100 " : "hover:bg-slate-200"} `}
-          >
-            <Activity />
-            Monitoring CO
+           <Link
+            href="monitoring-precise"
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
+           >
+            Asset Categories
+          </Link>
+           <Link
+            href="monitoring-precise"
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
+           >
+            
+            Asset Registration
+          </Link>
+          </div>
+
+
+         <Link
+            href="monitoring-precise"
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
+           >
+            <MapPin />
+            Asset Location
           </Link>
 
           <Link
             href="/log"
-            className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-3 px-3 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 ${isDarkMode ? "hover:bg-slate-100 " : "hover:bg-slate-200"} `}
+            className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
           >
-            <BookCheck />
-            Log Aktivitas
+            <ArrowRightLeft />
+            Asset Movements
           </Link>
 
-          <p className="pt-4 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-           {isCollapse ? "" : "Sistem"}
-          </p>
+            <button
 
+           onClick={() => setIsOpenReports((prev) => !prev)}
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
+           >
+            <ChartNoAxesCombined />
+            Monitoring & Reports
+          </button>
+          <div className={`pl-8 transition-all duration-300 ease-in-out overflow-hidden
+            ${isOpenReports ? "h-0" : "h-18"}
+            `}>
+            <Link
+            href="monitoring-precise"
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
+           >
+            Activity History
+          </Link>
           <Link
-            href="/settings"
-            className={`flex items-center  ${isCollapse ? "text-lg justify-center" : "gap-3 px-3 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 ${isDarkMode ? "hover:bg-slate-100 " : "hover:bg-slate-200"} `}
-          >
-            <Settings className="hover:rotate-180 " />
-            {isCollapse ? "" : "Settings"}
-             
+            href="monitoring-precise"
+           className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
+           >
+            Report & Analytics
           </Link>
+          </div>
+           
           <Link
             href="/user"
-            className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-3 px-3 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 ${isDarkMode ? "hover:bg-slate-100 " : "hover:bg-slate-200"} `}
+            className={`flex items-center py-1 ${isCollapse ? "flex-col text-[10px] gap-2" : "gap-2 py-2.5 text-xs"}  font-medium rounded-lg delay-75  transition group hover:scale-110 cursor-pointer `}
           >
             <BookCheck /> 
             {isCollapse ? "" : "Users"}
