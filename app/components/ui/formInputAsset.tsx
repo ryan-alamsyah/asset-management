@@ -1,9 +1,10 @@
-import { TextField, SelectChangeEvent, Divider, Select, InputLabel, FormControl, MenuItem } from "@mui/material";
+import { TextField, SelectChangeEvent, Divider, Select, InputLabel, FormControl, MenuItem, Autocomplete } from "@mui/material";
 import { PlusIcon, Trash, X } from "lucide-react";
 import { Controller, SubmitHandler, useFieldArray, useForm } from "react-hook-form";
 import React, { useEffect, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useLocation } from "@/app/hooks/useLocation";
 
 
 {
@@ -25,8 +26,13 @@ const FormSchema = z.object({
     z.object({
       assetName: z.string(),
       serialNumber: z.string(),
-      asset_Status: z.string(),
+      asset_Type: z.string(),
       asset_Category: z.string(),
+      brand: z.string(),
+      assetLocation: z.string(),
+      description: z.string(),
+      price: z.string(),
+
     })
   )
 
@@ -72,6 +78,8 @@ export const ModalsFormAsset = ({
       ]
     }
   });
+
+  const {loading, locations } = useLocation();
 
   useEffect(() => {
     if (!showModals) {
@@ -233,97 +241,145 @@ export const ModalsFormAsset = ({
                       </Divider>
                       {fields.map((field, index) => (
 
-                        <div key={field.id} className="flex gap-4 border p-4 ">
-                          <p></p>
-                          <div>
+                        <div key={field.id} className="flex flex-wrap gap-4 border p-4 ">
+
+                          <div className="grid grid-cols-4 gap-4">
                             <TextField
                               label="Asset Name"
                               type="text"
                               sx={{ minWidth: 250 }}
                               {...register(`items.${index}.assetName`)}
                             />
+
+
+                            <Controller
+                              name={`items.${index}.asset_Category`}
+                              control={control}
+
+                              render={({ field: selectField }) => (
+
+                                <FormControl
+                                  sx={{ minWidth: 250 }}
+                                  error={!!errors.items?.[index]?.asset_Category}
+                                >
+                                  <InputLabel id={`select-label-${index}`}>
+                                    Asset Category
+                                  </InputLabel>
+                                  <Select
+                                    {...selectField}
+                                    labelId={`select-label-${index}`}
+                                    id={`select-${index}`}
+                                    label="Asset Category"
+
+                                    {...register(`items.${index}.asset_Category`)}
+                                  >
+                                    <MenuItem value="Asset">
+                                      Alat Kantor
+                                    </MenuItem>
+                                    <MenuItem value="Sewa">
+                                      Alat Rumah Tangga
+                                    </MenuItem>
+                                    <MenuItem value="Beli Putus">
+                                      Kendaraan
+                                    </MenuItem>
+                                  </Select>
+                                </FormControl>
+
+                              )}
+                            />
+                            <Controller
+                              name={`items.${index}.asset_Type`}
+                              control={control}
+
+                              render={({ field: selectField }) => (
+
+                                <FormControl
+                                  sx={{ minWidth: 150 }}
+                                  error={!!errors.items?.[index]?.asset_Type}
+                                >
+                                  <InputLabel id={`select-label-${index}`}>
+                                    Asset Type
+                                  </InputLabel>
+                                  <Select
+                                    {...selectField}
+                                    labelId={`select-label-${index}`}
+                                    id={`select-${index}`}
+                                    label="Asset Type"
+
+                                    {...register(`items.${index}.asset_Type`)}
+                                  >
+                                    <MenuItem value="Asset">
+                                      Asset
+                                    </MenuItem>
+                                    <MenuItem value="Sewa">
+                                      Sewa
+                                    </MenuItem>
+                                    <MenuItem value="Beli Putus">
+                                      Beli Putus
+                                    </MenuItem>
+                                  </Select>
+                                </FormControl>
+
+
+                              )}
+                            />
+                            <TextField
+                              label="Brand / Merk"
+                              type="text"
+                              {...register(`items.${index}.brand`)}
+                            />
                           </div>
 
-                          <Controller
-                            name={`items.${index}.asset_Category`}
-                            control={control}
 
-                            render={({ field: selectField }) => (
-
-                              <FormControl
-                                sx={{ minWidth: 150 }}
-                                error={!!errors.items?.[index]?.asset_Category}
-                              >
-                                <InputLabel id={`select-label-${index}`}>
-                                  Asset Category
-                                </InputLabel>
-                                <Select
-                                  {...selectField}
-                                  labelId={`select-label-${index}`}
-                                  id={`select-${index}`}
-                                  label="Asset Category"
-
-                                  {...register(`items.${index}.asset_Category`)}
-                                >
-                                  <MenuItem value="Asset">
-                                    Alat Kantor
-                                  </MenuItem>
-                                  <MenuItem value="Sewa">
-                                    Alat Rumah Tangga
-                                  </MenuItem>
-                                  <MenuItem value="Beli Putus">
-                                    Kendaraan
-                                  </MenuItem>
-                                </Select>
-                              </FormControl>
-
-                            )}
-                          />
-
-                          <Controller
-                            name={`items.${index}.asset_Status`}
-                            control={control}
-
-                            render={({ field: selectField }) => (
-
-                              <FormControl
-                                sx={{ minWidth: 150 }}
-                                error={!!errors.items?.[index]?.asset_Status}
-                              >
-                                <InputLabel id={`select-label-${index}`}>
-                                  Asset Status
-                                </InputLabel>
-                                <Select
-                                  {...selectField}
-                                  labelId={`select-label-${index}`}
-                                  id={`select-${index}`}
-                                  label="Asset Status"
-
-                                  {...register(`items.${index}.asset_Status`)}
-                                >
-                                  <MenuItem value="Asset">
-                                    Asset
-                                  </MenuItem>
-                                  <MenuItem value="Sewa">
-                                    Sewa
-                                  </MenuItem>
-                                  <MenuItem value="Beli Putus">
-                                    Beli Putus
-                                  </MenuItem>
-                                </Select>
-                              </FormControl>
-
-                            )}
-                          />
-
-
-                          <div>
+                          <div className="grid grid-cols-4 gap-4">
                             <TextField
                               label="Serial Number"
                               type="text"
                               {...register(`items.${index}.serialNumber`)}
                             />
+                            <TextField
+                            label="Price"
+                            type="number"
+                            {...register(`items.${index}.price`)}
+                          />
+                         <Controller
+  name={`items.${index}.assetLocation`}
+  control={control}
+  render={({ field, fieldState }) => (
+    <Autocomplete
+      options={locations}
+      loading={loading}
+      getOptionLabel={(option) =>
+        option.locationName|| ""
+      }
+      isOptionEqualToValue={(option, value) =>
+        option.id === value.id      }
+      value={
+        locations.find(
+          (loc) => loc.id === field.value
+        ) || null
+      }
+      onChange={(_, newValue) => {
+        field.onChange(newValue?.id ?? null);
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label="Asset Location"
+          placeholder="Search location..."
+          error={!!fieldState.error}
+          helperText={fieldState.error?.message}
+        />
+      )}
+    />
+  )}
+/>
+
                           </div>
+
+
+ 
+
 
                           <button type="button" onClick={() => remove(index)}>
                             <Trash className="text-red-300 hover:text-red-500 cursor-pointer" />
@@ -338,8 +394,12 @@ export const ModalsFormAsset = ({
                             append({
                               assetName: "",
                               serialNumber: "",
-                              asset_Status: "",
+                              asset_Type: "",
                               asset_Category: "",
+                              brand: "",
+                              price: "",
+                              assetLocation: "",
+                              description: "",
                             })
                           }
                         >
