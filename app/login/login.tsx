@@ -65,6 +65,7 @@ const LoginForm = () => {
 
     try {
       setIsSubmitting(true);
+      {/* 
 
      const result = await loginAction({
         userName: userName, 
@@ -76,11 +77,30 @@ const LoginForm = () => {
         showToast("Incorrect username or password", "error");
         return;
       }
+*/}
 
-      showToast("Welcome back! Preparing your workspace...", "success");
-      router.push("/dashboard");
+        const supabase = createClient();
+
+        const { error } = await supabase.auth.signInWithPassword({
+          email: userName,
+          password
+        })
+
+        if (error) throw error
+        const {data : {user}} = await  supabase.auth.getUser()
+        
+        if (user) {
+showToast("Welcome back! Preparing your workspace...", "success");
+
+
+
+      router.push("/all-assets");
+    
+      }
+        
     } catch (error) {
       console.log(error);
+      showToast("Incorrect username or password", "error");
     } finally {
       setIsSubmitting(false);
     }

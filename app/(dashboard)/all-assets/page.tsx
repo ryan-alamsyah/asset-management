@@ -1,7 +1,7 @@
 
 import { createClient } from "../../utils/supabase/server"
 import { Suspense } from "react"
-import { MonitoringTiketPage } from "./monitoringTiketPage"
+import { AllAssetsPage } from "./allAssets"
 import Loading from "../dashboard/Loading"
 
 
@@ -22,9 +22,9 @@ const Page  =  async () => {
 
     return (
         <>
-        <p className="text-slate-700 py-4 font-bold"> Monitoring Tiket</p>
+        
         <Suspense fallback={<Loading />}>
-            <MonitoringTiketPage  />
+            <AllAssetsPage  />
           </Suspense>
         </>
     )

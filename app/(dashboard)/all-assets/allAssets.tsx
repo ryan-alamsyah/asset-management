@@ -2,13 +2,11 @@
 
 import {
   Paper,
-  IconButton,
   TextField,
   SelectChangeEvent,
   AlertColor,
   ThemeProvider,
   createTheme,
-  Typography,
 } from "@mui/material";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import EditNoteIcon from "@mui/icons-material/EditNote";
@@ -18,13 +16,15 @@ import React, { useState, useMemo } from "react";
 import { createClient } from "../../utils/supabase/client";
 
 import Toast from "../../components/ui/Alert";
-import { ModalsFormTiket } from "../../components/ui/form";
+import { ModalsFormAsset } from "../../components/ui/formInputAsset";
 import { ModalsFormTiketUpdate } from "../../components/ui/formUpdate";
 import { useFetchApiRiwayat } from "../../components/api/useFetchApiRiwayat";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useSubmitForm } from "@/app/service/useSubmitForm";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { loginAction } from "@/app/login/action";
+import { SquareArrowDownLeft, SquareArrowOutUpRightIcon } from "lucide-react";
+import { SubmitHandler } from "react-hook-form";
+import { graphicalItemsReducer } from "recharts/types/state/graphicalItemsSlice";
+import { itemAxisPredicate } from "recharts/types/state/selectors/axisSelectors";
 
 const theme = createTheme({
   typography: {
@@ -32,19 +32,19 @@ const theme = createTheme({
   },
 });
 
-interface Tiket {
-  [key: string]: unknown;
-  id?: string;
-  tiket: string;
-  workOrder: string;
-  noInv: string;
-  periode: string;
-  dpp: string;
-  project: string;
-  lokasidok: string;
-  action: string;
-  cycle: string;
-  notes: string;
+interface Items {
+  assetName: string;
+  serialNumber: string;
+  asset_Status: string;
+}
+
+interface DataAssetForm {
+  PoNumber: string;
+  datePo: string;
+  BastNumber: string;
+  dateBast: string;
+  vendor: string;
+  items: Items[];
 }
 
 interface RiwayatPrecise {
@@ -65,8 +65,8 @@ type ActivityTableProps = {
   initialData: Tiket[];
 };
 */}
-export const MonitoringTiketPage = () => {
-  const [showModals, setShowModals] = useState(false);
+export const AllAssetsPage = () => {
+  const [showForm, setShowForm] = useState(false);
   const [showModalsUpdate, setShowModalsUpdate] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [history, setHistory] = useState<RiwayatPrecise[] | null>(null);
@@ -74,9 +74,12 @@ export const MonitoringTiketPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { fetchApiRiwayat } = useFetchApiRiwayat();
-  const {onSubmit, isPending} = useSubmitForm();
+  const [formKey, setFormKey] = useState(0)
 
-{/* 
+
+
+
+  {/* 
   useEffect(() => {
     if (initialData && initialData.length > 0) {
       setDataku(initialData);
@@ -87,15 +90,15 @@ export const MonitoringTiketPage = () => {
 
 
 
-const { data, isLoading, refetch, } = useQuery({
-  queryKey: ["dbprecise"],
-  queryFn: async () => {
-    const supabase  = createClient();
-    const { data , error } = await supabase.from("dbprecise").select("*");
-    if (error) throw error;
-    return data;
-  }
-})
+  const { data, isLoading, refetch, } = useQuery({
+    queryKey: ["dataAsset"],
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.from("dataAsset").select("*");
+      if (error) throw error;
+      return data;
+    }
+  })
 
 
   const [notification, setNotification] = useState({
@@ -123,26 +126,9 @@ const { data, isLoading, refetch, } = useQuery({
   }, [data, searchQuery]);
 
   const columns: GridColDef[] = [
-    {
-      field: "button",
-      headerName: "",
-      width: 150,
-      renderCell: (params) => (
-        <Button
-          variant="outlined"
-          color="primary"
-          startIcon={<EditNoteIcon />}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleShowModalsUpdate(params.row);
-          }}
-        >
-          Process
-        </Button>
-      ),
-    },
-    { field: "tiket", headerName: "Tiket Precise", width: 170 },
-    { field: "workOrder", headerName: "Work Order", width: 250 },
+    
+    { field: "assetName", headerName: "Asset Name", width: 170 },
+    { field: "serialNumber", headerName: "Serial Number", width: 250 },
     { field: "noInv", headerName: "Invoice Number", width: 150 },
     { field: "project", headerName: "Project", width: 250 },
     { field: "periode", headerName: "Billing Period", width: 200 },
@@ -195,7 +181,7 @@ const { data, isLoading, refetch, } = useQuery({
           npk: "border border-amber-500 text-amber-600",
           "invsoft approval": "border border-blue-500  text-blue-600",
           "invhard approval": "border border-emerald-500 text-emerald-600",
-          
+
         };
         const currentClass =
           statusStyle[statusValue] || "bg-gray-400 text-white";
@@ -284,18 +270,7 @@ const { data, isLoading, refetch, } = useQuery({
 
   const paginationModel = { page: 0, pageSize: 10 };
 
-  const [formTiket, setFormTiket] = useState<Tiket>({
-    tiket: "",
-    workOrder: "",
-    noInv: "",
-    periode: "",
-    dpp: "",
-    project: "",
-    lokasidok: "",
-    cycle: "",
-    action: "",
-    notes: "",
-  });
+
 
   const [formRiwayat, setFormRiwayat] = useState({
     cycle: "",
@@ -310,8 +285,9 @@ const { data, isLoading, refetch, } = useQuery({
   });
 
   const handleAddTiket = () => {
-    
-    setShowModals(true);
+
+    setShowForm(true);
+
   };
 
   const handleModalsRiwayat = async (id: string) => {
@@ -336,12 +312,12 @@ const { data, isLoading, refetch, } = useQuery({
       project: row.project || "",
       noInv: row.noInv || "",
       notes: row.notes || "",
-     lokasidok: row.lokasidok || "",
+      lokasidok: row.lokasidok || "",
     });
 
     console.log(formRiwayat);
   };
-{/* 
+  {/* 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -406,7 +382,7 @@ const { data, isLoading, refetch, } = useQuery({
 
       showToast(`Tiket ${formTiket.tiket} Successfully saved`, "success");
       setShowModalsUpdate(false);
-     
+
       refetch();
       await fetchApiRiwayat();
     } catch (error) {
@@ -452,16 +428,16 @@ const { data, isLoading, refetch, } = useQuery({
   };
 
   const handleCancel = () => {
-    setShowModals(false);
+    setShowForm(false);
     setShowModalsUpdate(false);
   };
 
 
   const handleRefresh = async () => {
     try {
-       setIsRefreshing(true);
-       await refetch({throwOnError: true});
-     
+      setIsRefreshing(true);
+      await refetch({ throwOnError: true });
+
       showToast(`Data successfully updated.`, "success");
     } catch (error) {
       console.log(error);
@@ -471,35 +447,111 @@ const { data, isLoading, refetch, } = useQuery({
     }
   };
 
- 
 
- 
+
+  const queryClient = useQueryClient();
+
+  const createAsset = useMutation({
+    mutationFn: async (formAsset: DataAssetForm) => {
+      const supabase = createClient();
+
+      const rowToInsert = formAsset.items.map((item) => ({
+      PoNumber: formAsset.PoNumber,
+      datePo: formAsset.datePo,
+      BastNumber: formAsset.BastNumber,
+      dateBast: formAsset.dateBast,
+      vendor: formAsset.vendor,
+      assetName: item.assetName,
+      serialNumber: item.serialNumber,
+      asset_Status: item.asset_Status,
+    }));
+
+      const { data: asset, error: orderError } = await supabase
+        .from("dataAsset")
+        .insert(rowToInsert)
+        .select();
+
+      if (orderError) {
+        throw orderError;
+      }
+
+      
+ return asset; 
+    },
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["dataAsset"],
+      });
+setShowForm(false)
+ alert("ok")
+    },
+
+    onError: (error) => {
+      console.error("Error:", error);
+    },
+
+  });
+
+  const onSubmit = (formAsset: DataAssetForm) => {
+    createAsset.mutate(formAsset)
+   console.log(formAsset)
+   
+  }
+
+
+
+
   return (
     <>
-    
+
       <Toast
         {...notification}
         onClose={() => setNotification({ ...notification, open: false })}
       />
 
       <ThemeProvider theme={theme}>
-        <div className="border border-gray-200 flex justify-between p-2 items-center bg-white mb-4 rounded-lg shadow-2xl">
+        <div className="flex justify-between items-center">
+
+
+          <p className="text-slate-700 py-4 font-bold">Assets</p>
           <div className="flex gap-2">
             <button
-              className="text-blue-500  flex items-center border border-blue-500 rounded-md py-1 px-2 cursor-pointer hover:bg-blue-500 hover:text-white"
+              className="text-slate-500 text-xs flex gap-2 items-center border border-slate-200 rounded-md py-1 px-2 cursor-pointer hover:bg-slate-400 hover:text-white"
               aria-label="addtiket"
               onClick={handleAddTiket}
             >
-              <NoteAdd />
-              Add Data
+              <SquareArrowDownLeft size={14} />
+              Import
             </button>
+            <button
+              className="text-emerald-500 text-xs flex items-center border border-emerald-500 rounded-md py-1 px-2 cursor-pointer hover:bg-emerald-500 hover:text-white"
+              aria-label="addtiket"
+              onClick={handleAddTiket}
+            >
+              <SquareArrowOutUpRightIcon fontSize="medium" />
+              Export
+            </button>
+            <button
+              className="text-emerald-500 text-xs flex items-center border border-emerald-500 rounded-md py-1 px-2 cursor-pointer hover:bg-emerald-500 hover:text-white"
+              aria-label="addtiket"
+              onClick={handleAddTiket}
+            >
+              <NoteAdd fontSize="medium" />
+              Add Assets
+            </button>
+          </div>
+        </div>
+        <div className="border border-gray-200 flex justify-between p-2 items-center bg-white mb-4 rounded-lg shadow-2xl">
+          <div className="flex gap-2">
+
             <button
               className="text-blue-500  flex items-center border border-blue-500 rounded-md py-1 px-2 cursor-pointer hover:bg-blue-500 hover:text-white"
               aria-label="refresh"
               onClick={(handleRefresh)}
               disabled={isRefreshing}
             >
-              <Refresh className={`${isRefreshing ?   "animate-spin" : "" }`} />
+              <Refresh className={`${isRefreshing ? "animate-spin" : ""}`} />
               Refresh
             </button>
           </div>
@@ -515,33 +567,13 @@ const { data, isLoading, refetch, } = useQuery({
           </div>
         </div>
 
-        {showModals && (
-           <ModalsFormTiket
-    onClick={handleCancel}
-        onInputChange={handleChange}
-        onSubmit={async (e) => {
-          
-          e.preventDefault();
-          e.stopPropagation();
-        try {
-           await onSubmit(formTiket);
-          await refetch();
-          
-        } catch (error) {
-           console.error("Gagal mengeksekusi request:", error);
-          showToast(`Tiket ${formTiket} gagal disimpan`, "error")
-        } finally {
-          setShowModals(false)
-          
-          showToast(`Tiket ${formTiket.tiket} Berhasil disimpan`, "success")
-          
-        }
-        
-        }}
-        formTiket={formTiket}
-        isSubmitting={isPending} 
-      />
-        )}
+        <ModalsFormAsset
+          onClick={handleCancel}
+          showModals={showForm}
+          onSelectChange={handleSelectChange}
+          isSubmitting={isSubmitting}
+          onSubmit={onSubmit}
+        />
 
         {showModalsUpdate && (
           <ModalsFormTiketUpdate
@@ -562,6 +594,7 @@ const { data, isLoading, refetch, } = useQuery({
             getRowId={(row) => row.id}
             columns={columns}
             autoHeight
+            checkboxSelection
             initialState={{ pagination: { paginationModel } }}
             pageSizeOptions={[10, 20, 50, 100]}
             onRowClick={(params) => {
@@ -575,7 +608,7 @@ const { data, isLoading, refetch, } = useQuery({
               fontFamily: "var(--font-poppins), sans-serif",
               fontSize: 12,
               "& .MuiDataGrid-columnHeader": {
-                backgroundColor: "#3871C7 !important",
+                backgroundColor: "#047857 !important",
                 color: "#F1F5F9 !important",
               },
             }}
@@ -597,7 +630,7 @@ const { data, isLoading, refetch, } = useQuery({
                 <span className="text-slate-800  mb-2">History Action</span>
               </div>
 
-              <Paper sx={{ width: "100%"}} className="overflow-y-auto max-h-128">
+              <Paper sx={{ width: "100%" }} className="overflow-y-auto max-h-128">
                 <DataGrid
                   key={history?.length}
                   rows={history?.map((item) => ({
