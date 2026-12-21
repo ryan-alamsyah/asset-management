@@ -55,7 +55,7 @@ const Navbar = () => {
     <>
       <aside
         className={`fixed md:static top-0 left-0 h-screen flex flex-col justify-center border text-slate-100 border-slate-200
-   bg-emerald-700
+   bg-emerald-600
     ${isVisible ? "translate-x-0 z-30" : "-translate-x-full z-30"}
     ${isCollapse ? "w-28" : "w-58"}
     transition-all duration-300 ease-in-out md:translate-x-0

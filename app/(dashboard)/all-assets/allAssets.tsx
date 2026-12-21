@@ -34,8 +34,13 @@ const theme = createTheme({
 
 interface Items {
   assetName: string;
+  assetCategory: string;
+  assetType: string;
+  brand: string;
   serialNumber: string;
-  asset_Status: string;
+  price: number;
+  assetLocation: number;
+  description: string;
 }
 
 interface DataAssetForm {
@@ -461,9 +466,16 @@ export const AllAssetsPage = () => {
       BastNumber: formAsset.BastNumber,
       dateBast: formAsset.dateBast,
       vendor: formAsset.vendor,
+      assetCategory: item.assetCategory,
+      assetType: item.assetType,
+      assetLocation: item.assetLocation,  
+      brand: item.brand,
+      description: item.description,
       assetName: item.assetName,
       serialNumber: item.serialNumber,
-      asset_Status: item.asset_Status,
+      price: item.price,
+      
+
     }));
 
       const { data: asset, error: orderError } = await supabase
