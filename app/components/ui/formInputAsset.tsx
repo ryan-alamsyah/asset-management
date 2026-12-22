@@ -5,6 +5,7 @@ import React, { useEffect, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLocation } from "@/app/hooks/useLocation";
+import { autoCodeAsset } from "../utils/codeAsset";
 
 
 {
@@ -20,7 +21,7 @@ const FormSchema = z.object({
   dateBast: z.string(),
   datePo: z.string(),
   vendor: z.string(),
- description: z.string(),
+  description: z.string(),
   items: z.array(
     z.object({
       assetName: z.string(),
@@ -29,8 +30,8 @@ const FormSchema = z.object({
       assetType: z.string(),
       brand: z.string(),
       assetLocation: z.string(),
-     assetCode: z.string(),
-      price: z.string(),
+      assetCode: z.string(),
+      price: z.number(),
 
     })
   )
@@ -64,15 +65,18 @@ export const ModalsFormAsset = ({
     handleSubmit,
     reset,
     control,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
     shouldUnregister: true,
     defaultValues: {
-      assetCode: "",
+
       items: [
         {
           assetName: "",
+          assetCode: "",
         }
 
       ]
@@ -99,18 +103,24 @@ export const ModalsFormAsset = ({
     name: "items",
   })
 
+  useEffect(() => {
+    fields.forEach(async (_, index) => {
+      if (getValues(`items.${index}.assetCode`)) return;
+
+      const assetCode = await autoCodeAsset(index);
+      if (assetCode) {
+        setValue(`items.${index}.assetCode`, assetCode, {
+          shouldValidate: true,
+        });
+      }
+    });
+  }, [fields, getValues, setValue]);
+
   return (
     <>
 
-      <div
-        className={`fixed inset-0 z-50 overflow-hidden bg-slate-900/40 transition-opacity duration-300 ${showModals
-          ? "opacity-100 pointer-events-auto"
-          : "opacity-0 pointer-events-none"
-          }`}
-      >
-        <div className="relative w-full h-full  ">
-          <div
-            className={`absolute top-0 right-0 p-4 bg-white shadow-xl transition-transform duration-300 ease-in-out ${showModals ? "translate-0" : "translate-x-full"}`}>
+     
+        
             <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
               <div className="w-6xl  ">
 
@@ -249,7 +259,7 @@ export const ModalsFormAsset = ({
                                 </p>
                               </span>
                               <span>
-                               <button type="button" onClick={() => remove(index)}>
+                                <button type="button" onClick={() => remove(index)}>
                                   <Trash className="text-red-300 hover:text-red-500 cursor-pointer" />
                                 </button>
                               </span>
@@ -260,7 +270,9 @@ export const ModalsFormAsset = ({
                                 <TextField
                                   label="Asset Code"
                                   type="text"
+
                                   {...register(`items.${index}.assetCode`)}
+                                  name="assetCode"
                                   slotProps={{
                                     input: {
                                       readOnly: true,
@@ -350,7 +362,7 @@ export const ModalsFormAsset = ({
 
                                   )}
                                 />
-                                
+
                               </div>
                               <div className="grid grid-cols-4 gap-4">
                                 <TextField
@@ -388,6 +400,7 @@ export const ModalsFormAsset = ({
                                       onChange={(_, newValue) => {
                                         field.onChange(newValue?.locationName ?? null);
                                       }}
+
                                       renderInput={(params) => (
                                         <TextField
                                           {...params}
@@ -403,13 +416,13 @@ export const ModalsFormAsset = ({
                                   )}
                                 />
 
-                               
+
 
                               </div>
                             </div>
                           </div>
                         </div>
-                         
+
                       ))}
                       <div className="border-t border-slate-200 mt-4">
                         <button
@@ -425,20 +438,20 @@ export const ModalsFormAsset = ({
                               brand: "",
                               price: "",
                               assetLocation: "",
-                            
+
                             })
                           }
                         >
                           <PlusIcon /> Add Items
                         </button>
                       </div>
-                          
+
                       <TextField
-                                  label="Description"
-                                  type="text"
-                                  {...register("description")}
-                                />
-                      
+                        label="Description"
+                        type="text"
+                        {...register("description")}
+                      />
+
 
                       {/* 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 l">
@@ -524,9 +537,9 @@ export const ModalsFormAsset = ({
                 </div>
               </div>
             </form>
-          </div>
-        </div>
-      </div>
+
+          
+      
     </>
   );
 };

@@ -33,14 +33,15 @@ const theme = createTheme({
 });
 
 interface Items {
+  assetCode: string;
   assetName: string;
   assetCategory: string;
   assetType: string;
   brand: string;
   serialNumber: string;
   price: number;
-  assetLocation: number;
-  description: string;
+  assetLocation: string;
+
 }
 
 interface DataAssetForm {
@@ -49,6 +50,7 @@ interface DataAssetForm {
   BastNumber: string;
   dateBast: string;
   vendor: string;
+  description: string;
   items: Items[];
 }
 
@@ -63,6 +65,18 @@ interface RiwayatPrecise {
   noInv: string;
   notes: string;
   lokasidok: string;
+}
+
+const initialData = {
+  PoNumber: " ",
+  datePo: " ",
+  BastNumber: " ",
+  dateBast: " ",
+  vendor: " ",
+  description: " ",
+  items: [
+
+  ]
 }
 
 {/* 
@@ -131,7 +145,7 @@ export const AllAssetsPage = () => {
   }, [data, searchQuery]);
 
   const columns: GridColDef[] = [
-    
+
     { field: "assetName", headerName: "Asset Name", width: 170 },
     { field: "serialNumber", headerName: "Serial Number", width: 250 },
     { field: "noInv", headerName: "Invoice Number", width: 150 },
@@ -290,7 +304,7 @@ export const AllAssetsPage = () => {
   });
 
   const handleAddTiket = () => {
-
+    setFormKey((prev) => prev + 1);
     setShowForm(true);
 
   };
@@ -435,6 +449,7 @@ export const AllAssetsPage = () => {
   const handleCancel = () => {
     setShowForm(false);
     setShowModalsUpdate(false);
+    setFormKey((prev) => prev + 1);
   };
 
 
@@ -461,22 +476,22 @@ export const AllAssetsPage = () => {
       const supabase = createClient();
 
       const rowToInsert = formAsset.items.map((item) => ({
-      PoNumber: formAsset.PoNumber,
-      datePo: formAsset.datePo,
-      BastNumber: formAsset.BastNumber,
-      dateBast: formAsset.dateBast,
-      vendor: formAsset.vendor,
-      assetCategory: item.assetCategory,
-      assetType: item.assetType,
-      assetLocation: item.assetLocation,  
-      brand: item.brand,
-      description: item.description,
-      assetName: item.assetName,
-      serialNumber: item.serialNumber,
-      price: item.price,
-      
+        PoNumber: formAsset.PoNumber,
+        datePo: formAsset.datePo,
+        BastNumber: formAsset.BastNumber,
+        dateBast: formAsset.dateBast,
+        vendor: formAsset.vendor,
+        assetCategory: item.assetCategory,
+        assetType: item.assetType,
+        assetLocation: item.assetLocation,
+        brand: item.brand,
+        description: formAsset.description,
+        assetName: item.assetName,
+        serialNumber: item.serialNumber,
+        price: item.price,
 
-    }));
+
+      }));
 
       const { data: asset, error: orderError } = await supabase
         .from("dataAsset")
@@ -487,16 +502,16 @@ export const AllAssetsPage = () => {
         throw orderError;
       }
 
-      
- return asset; 
+
+      return asset;
     },
 
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["dataAsset"],
       });
-setShowForm(false)
- alert("ok")
+      setShowForm(false)
+      alert("ok")
     },
 
     onError: (error) => {
@@ -507,8 +522,8 @@ setShowForm(false)
 
   const onSubmit = (formAsset: DataAssetForm) => {
     createAsset.mutate(formAsset)
-   console.log(formAsset)
-   
+    console.log(formAsset)
+
   }
 
 
@@ -579,13 +594,27 @@ setShowForm(false)
           </div>
         </div>
 
+<div className="relative w-full h-full  ">
+   <div
+        className={`fixed inset-0 z-50 overflow-hidden bg-slate-900/40 transition-opacity duration-300 ${showForm
+          ? "opacity-100 pointer-events-auto"
+          : "opacity-0 pointer-events-none"
+          }`}
+      >
+          <div
+            className={`absolute top-0 right-0 p-4 bg-white shadow-xl transition-transform duration-300 ease-in-out ${showForm ? "translate-0" : "translate-x-full"}`}>
         <ModalsFormAsset
+        key={formKey}
           onClick={handleCancel}
           showModals={showForm}
           onSelectChange={handleSelectChange}
           isSubmitting={isSubmitting}
           onSubmit={onSubmit}
         />
+        </div>
+        </div>
+</div>
+
 
         {showModalsUpdate && (
           <ModalsFormTiketUpdate
