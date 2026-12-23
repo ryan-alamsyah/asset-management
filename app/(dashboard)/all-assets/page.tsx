@@ -6,7 +6,7 @@ import Loading from "../dashboard/Loading"
 
 
 export const metadata = {
-  title: "Monitoring Tiket",
+  title: "All Asset",
 };
 
 const Page  =  async () => {

@@ -16,8 +16,8 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Tagih.in",
-    template: "%s | Tagih.in",
+    default: "AssetTrack",
+    template: "%s | AssetTrack",
   },
 };
 

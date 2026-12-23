@@ -8,7 +8,7 @@ import {
   ThemeProvider,
   createTheme,
 } from "@mui/material";
-import { DataGrid, GridColDef } from "@mui/x-data-grid";
+import { DataGrid, GridColDef, GridRowSelectionModel } from "@mui/x-data-grid";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import { Close, NoteAdd, Refresh } from "@mui/icons-material";
 import Button from "@mui/material/Button";
@@ -25,6 +25,9 @@ import { SquareArrowDownLeft, SquareArrowOutUpRightIcon } from "lucide-react";
 import { SubmitHandler } from "react-hook-form";
 import { graphicalItemsReducer } from "recharts/types/state/graphicalItemsSlice";
 import { itemAxisPredicate } from "recharts/types/state/selectors/axisSelectors";
+import { set, string } from "zod";
+import DetailForm from "@/app/components/ui/detailAsset";
+import { useSkipAnimation } from "@mui/x-charts/internals";
 
 const theme = createTheme({
   typography: {
@@ -39,9 +42,7 @@ interface Items {
   assetType: string;
   brand: string;
   serialNumber: string;
-  price: number;
-  assetLocation: string;
-
+  price: string;
 }
 
 interface DataAssetForm {
@@ -51,33 +52,16 @@ interface DataAssetForm {
   dateBast: string;
   vendor: string;
   description: string;
+  assetLocation: string;
   items: Items[];
 }
 
-interface RiwayatPrecise {
+interface detailAsset {
   id: string;
-  cycle: string;
-  action: string;
-  tiket_id?: string;
-  tiket: string;
-  created_at: string;
-  dpp: string;
-  noInv: string;
-  notes: string;
-  lokasidok: string;
+  namaAsset: string;
 }
 
-const initialData = {
-  PoNumber: " ",
-  datePo: " ",
-  BastNumber: " ",
-  dateBast: " ",
-  vendor: " ",
-  description: " ",
-  items: [
 
-  ]
-}
 
 {/* 
 type ActivityTableProps = {
@@ -88,24 +72,17 @@ export const AllAssetsPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [showModalsUpdate, setShowModalsUpdate] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [history, setHistory] = useState<RiwayatPrecise[] | null>(null);
   const [showModalsHitory, setShowModalsHistory] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { fetchApiRiwayat } = useFetchApiRiwayat();
+  const [showDetailPage, setShowDetailPage] = useState(false);
   const [formKey, setFormKey] = useState(0)
-
-
-
-
-  {/* 
-  useEffect(() => {
-    if (initialData && initialData.length > 0) {
-      setDataku(initialData);
-    }
-  }, [initialData, setDataku]);
-
-*/}
+  const [detailAsset, setDetailAsset] = useState<detailAsset[] | null>(null);
+  const [selectedIds, setSelectedIds] = useState<GridRowSelectionModel>({
+    type: 'include',
+    ids: new Set(),
+  });
 
 
 
@@ -146,80 +123,16 @@ export const AllAssetsPage = () => {
 
   const columns: GridColDef[] = [
 
-    { field: "assetName", headerName: "Asset Name", width: 170 },
-    { field: "serialNumber", headerName: "Serial Number", width: 250 },
-    { field: "noInv", headerName: "Invoice Number", width: 150 },
-    { field: "project", headerName: "Project", width: 250 },
-    { field: "periode", headerName: "Billing Period", width: 200 },
-    {
-      field: "dpp",
-      headerName: "DPP Value",
-      width: 150,
-      renderCell: (params) => {
-        const nilai = params.value;
-        if (nilai === undefined || nilai === null) return "Rp 0";
-        return new Intl.NumberFormat("id-ID", {
-          style: "currency",
-          currency: "IDR",
-          maximumFractionDigits: 0,
-        }).format(nilai);
-      },
-    },
-    {
-      field: "action",
-      headerName: "Action",
-      width: 150,
-      renderCell: (params) => {
-        const statusValue = params.value?.toLowerCase();
-        const statusStyle: Record<string, string> = {
-          submit: "border border-teal-500 text-teal-600",
-          resubmit: "border border-blue-500 text-blue-600",
-          request: "border border-amber-500 text-amber-600",
-          "return ar": "border border-red-500 text-red-600",
-        };
-        const currentClass =
-          statusStyle[statusValue] || "bg-gray-400 text-white";
-        return (
-          <div className="flex items-center h-full">
-            <span
-              className={`${currentClass} text-xs  font-medium tracking-tighter px-2.5 py-1 rounded-full`}
-            >
-              {params.value}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      field: "cycle",
-      headerName: "Cycle",
-      width: 150,
-      renderCell: (params) => {
-        const statusValue = params.value?.toLowerCase();
-        const statusStyle: Record<string, string> = {
-          npk: "border border-amber-500 text-amber-600",
-          "invsoft approval": "border border-blue-500  text-blue-600",
-          "invhard approval": "border border-emerald-500 text-emerald-600",
+    { field: "assetName", headerName: "Asset Name", minWidth: 150, flex: 1 },
+    { field: "serialNumber", headerName: "Serial Number", minWidth: 150, flex: 1 },
+    { field: "assetLocation", headerName: "Asset Location", minWidth: 150, flex: 1, },
+    { field: "assetCode", headerName: "Asset Code", minWidth: 150, flex: 1, },
 
-        };
-        const currentClass =
-          statusStyle[statusValue] || "bg-gray-400 text-white";
-        return (
-          <div className="flex items-center h-full">
-            <span
-              className={`${currentClass} text-xs font-medium tracking-tighter px-2.5 py-1 rounded-full`}
-            >
-              {params.value}
-            </span>
-          </div>
-        );
-      },
-    },
-    { field: "lokasidok", headerName: "Document Location", width: 150 },
   ];
 
+
   const columnsHistory: GridColDef[] = [
-    { field: "tiket", headerName: "Tiket Precise", width: 200 },
+    { field: "tiket", headerName: "Tiket Precise", width: 120 },
 
     {
       field: "action",
@@ -482,8 +395,9 @@ export const AllAssetsPage = () => {
         dateBast: formAsset.dateBast,
         vendor: formAsset.vendor,
         assetCategory: item.assetCategory,
+        assetCode: item.assetCode,
+        assetLocation: formAsset.assetLocation,
         assetType: item.assetType,
-        assetLocation: item.assetLocation,
         brand: item.brand,
         description: formAsset.description,
         assetName: item.assetName,
@@ -528,6 +442,17 @@ export const AllAssetsPage = () => {
 
 
 
+  const handleDetail = async (id: string) => {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from('dataAsset').select('*').eq('id', id).single()
+    console.log(data);
+
+    console.log(error)
+    setShowDetailPage(true)
+    setDetailAsset(data)
+
+  }
+
 
   return (
     <>
@@ -546,15 +471,20 @@ export const AllAssetsPage = () => {
             <button
               className="text-slate-500 text-xs flex gap-2 items-center border border-slate-200 rounded-md py-1 px-2 cursor-pointer hover:bg-slate-400 hover:text-white"
               aria-label="addtiket"
-              onClick={handleAddTiket}
+              onClick={() => {
+                const id = Array.from(selectedIds.ids)[0] as string;
+                if (id) {
+                  handleDetail(id)
+                }
+              }}
             >
               <SquareArrowDownLeft size={14} />
-              Import
+              Details
             </button>
             <button
               className="text-emerald-500 text-xs flex items-center border border-emerald-500 rounded-md py-1 px-2 cursor-pointer hover:bg-emerald-500 hover:text-white"
               aria-label="addtiket"
-              onClick={handleAddTiket}
+
             >
               <SquareArrowOutUpRightIcon fontSize="medium" />
               Export
@@ -594,121 +524,133 @@ export const AllAssetsPage = () => {
           </div>
         </div>
 
-<div className="relative w-full h-full  ">
-   <div
-        className={`fixed inset-0 z-50 overflow-hidden bg-slate-900/40 transition-opacity duration-300 ${showForm
-          ? "opacity-100 pointer-events-auto"
-          : "opacity-0 pointer-events-none"
-          }`}
-      >
+        <div className="relative w-full h-full  ">
           <div
-            className={`absolute top-0 right-0 p-4 bg-white shadow-xl transition-transform duration-300 ease-in-out ${showForm ? "translate-0" : "translate-x-full"}`}>
-        <ModalsFormAsset
-        key={formKey}
-          onClick={handleCancel}
-          showModals={showForm}
-          onSelectChange={handleSelectChange}
-          isSubmitting={isSubmitting}
-          onSubmit={onSubmit}
-        />
-        </div>
-        </div>
-</div>
-
-
-        {showModalsUpdate && (
-          <ModalsFormTiketUpdate
-            isSubmitting={isSubmitting}
-            onClick={handleCancel}
-            onInputChange={handleChange}
-            onSelectChange={handleSelectChange}
-            onSubmit={handleSubmitUpdate}
-            formTiket={formTiket}
-          />
-        )}
-
-        <Paper sx={{ width: "100%" }}>
-          <DataGrid
-            loading={isRefreshing}
-            key={filtered.length}
-            rows={filtered}
-            getRowId={(row) => row.id}
-            columns={columns}
-            autoHeight
-            checkboxSelection
-            initialState={{ pagination: { paginationModel } }}
-            pageSizeOptions={[10, 20, 50, 100]}
-            onRowClick={(params) => {
-              handleModalsRiwayat(params.row.id);
-            }}
-            sx={{
-              border: 0,
-              minWidth: 700,
-              scrollbarWidth: "thin",
-              scrollbarColor: "#143B88 !important",
-              fontFamily: "var(--font-poppins), sans-serif",
-              fontSize: 12,
-              "& .MuiDataGrid-columnHeader": {
-                backgroundColor: "#047857 !important",
-                color: "#F1F5F9 !important",
-              },
-            }}
-          />
-        </Paper>
-
-        {showModalsHitory && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-            <div className="px-4 rounded-lg pb-4 bg-slate-100   w-92 md:w-200 lg:w-248  ">
-              <div className="flex justify-end mb-2 mt-2 ">
-                <button
-                  className="cursor-pointer text-gray-700"
-                  onClick={() => setShowModalsHistory(false)}
-                >
-                  <Close />
-                </button>
-              </div>
-              <div className="flex justify-center">
-                <span className="text-slate-800  mb-2">History Action</span>
-              </div>
-
-              <Paper sx={{ width: "100%" }} className="overflow-y-auto max-h-128">
-                <DataGrid
-                  key={history?.length}
-                  rows={history?.map((item) => ({
-                    id: item.id,
-                    tiket: item.tiket,
-                    action: item.action,
-                    cycle: item.cycle,
-                    created_at: item.created_at,
-                    noInv: item.noInv,
-                    notes: item.notes,
-                    lokasi: item.lokasidok,
-                  }))}
-                  getRowId={(row) => row.id}
-                  columns={columnsHistory}
-                  initialState={{ pagination: { paginationModel } }}
-                  loading={isLoading}
-                  pageSizeOptions={[5, 10, 20, 50, 100]}
-                  sx={{
-                    border: 0,
-                    minWidth: 700,
-                    fontFamily: "var(--font-poppins), sans-serif",
-
-                    "& .MuiDataGrid-columnHeader": {
-                      backgroundColor: "#3871C7 !important",
-                      color: "#ffffff !important",
-                    },
-                    "& .MuiDataGrid-cell": {
-                      whiteSpace: "normal !important", // Overrides 'nowrap' to allow line breaks
-                      wordWrap: "break-word", // Forces long words without spaces to break
-                    },
-                  }}
-                />
-              </Paper>
+            className={`fixed inset-0 z-50 overflow-hidden bg-slate-900/40 transition-opacity duration-300 ${showForm
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+              }`}
+          >
+            <div
+              className={`absolute top-0 right-0 p-4 bg-white shadow-xl transition-transform duration-300 ease-in-out ${showForm ? "translate-0" : "translate-x-full"}`}>
+              <ModalsFormAsset
+                key={formKey}
+                onClick={handleCancel}
+                showModals={showForm}
+                onSelectChange={handleSelectChange}
+                isSubmitting={isSubmitting}
+                onSubmit={onSubmit}
+              />
             </div>
           </div>
-        )}
-      </ThemeProvider>
-    </>
-  );
+        </div>
+
+
+       
+        <div className="relative w-full h-full  ">
+          <div
+            className={`fixed inset-0 z-50 overflow-hidden bg-slate-900/40 transition-opacity duration-300 ${showDetailPage
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+              }`}
+          >
+            <div
+              className={`absolute top-0 right-0 p-4 bg-white shadow-xl transition-transform duration-300 ease-in-out ${showDetailPage ? "translate-0" : "translate-x-full"}`}>
+            {showDetailPage && (
+              <DetailForm
+                details={detailAsset}
+                onClick={() => { setShowDetailPage(prev => (!prev)) }}
+              />
+            )}
+</div>
+</div>
+</div>
+
+            <Paper sx={{ width: "100%" }}>
+              <DataGrid
+                loading={isRefreshing}
+                key={filtered.length}
+                rows={filtered}
+                getRowId={(row) => row.id}
+                columns={columns}
+                autoHeight
+                checkboxSelection
+                initialState={{ pagination: { paginationModel } }}
+                pageSizeOptions={[10, 20, 50, 100]}
+                onRowClick={(params) => {
+                  handleModalsRiwayat(params.row.id);
+                }}
+                onRowSelectionModelChange={(ids) => setSelectedIds(ids)}
+                rowSelectionModel={selectedIds}
+
+                sx={{
+                  border: 0,
+                  minWidth: 700,
+                  scrollbarWidth: "thin",
+                  scrollbarColor: "#143B88 !important",
+                  fontFamily: "var(--font-poppins), sans-serif",
+                  fontSize: 12,
+                  "& .MuiDataGrid-columnHeader": {
+                    backgroundColor: "#047857 !important",
+                    color: "#F1F5F9 !important",
+                  },
+                }}
+              />
+            </Paper>
+
+            {showModalsHitory && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                <div className="px-4 rounded-lg pb-4 bg-slate-100   w-92 md:w-200 lg:w-248  ">
+                  <div className="flex justify-end mb-2 mt-2 ">
+                    <button
+                      className="cursor-pointer text-gray-700"
+                      onClick={() => setShowModalsHistory(false)}
+                    >
+                      <Close />
+                    </button>
+                  </div>
+                  <div className="flex justify-center">
+                    <span className="text-slate-800  mb-2">History Action</span>
+                  </div>
+
+                  <Paper sx={{ width: "100%" }} className="overflow-y-auto max-h-128">
+                    <DataGrid
+                      key={history?.length}
+                      rows={history?.map((item) => ({
+                        id: item.id,
+                        tiket: item.tiket,
+                        action: item.action,
+                        cycle: item.cycle,
+                        created_at: item.created_at,
+                        noInv: item.noInv,
+                        notes: item.notes,
+                        lokasi: item.lokasidok,
+                      }))}
+                      getRowId={(row) => row.id}
+                      columns={columnsHistory}
+                      initialState={{ pagination: { paginationModel } }}
+                      loading={isLoading}
+                      pageSizeOptions={[5, 10, 20, 50, 100]}
+                      sx={{
+                        border: 0,
+                        minWidth: 700,
+                        fontFamily: "var(--font-poppins), sans-serif",
+
+                        "& .MuiDataGrid-columnHeader": {
+                          backgroundColor: "#3871C7 !important",
+                          color: "#ffffff !important",
+                        },
+                        "& .MuiDataGrid-cell": {
+                          whiteSpace: "normal !important", // Overrides 'nowrap' to allow line breaks
+                          wordWrap: "break-word", // Forces long words without spaces to break
+                        },
+                      }}
+                    />
+                  </Paper>
+                </div>
+              </div>
+            )}
+          </ThemeProvider>
+        </>
+        );
 };
